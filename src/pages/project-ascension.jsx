@@ -1,0 +1,7 @@
+import React from "react";
+
+export default function PageProjectAscension() {
+  return (
+    <main id={"main"}><section className={"wrap pagehead"}><span className={"eyebrow"}><i></i>{" GAMES / PROJECT SHOWCASE"}</span><h1>{"Project Ascension"}</h1><p>{"A progression-driven project focused on skills, crafting, resource management and interconnected gameplay systems."}</p></section><section className={"wrap section compact detail"}><div><div className={"art blue"} aria-hidden={"true"}><div className={"artgrid"}></div><div className={"orb"}></div><div className={"orbit"}></div><span className={"artcode"}>{"CTS / GAMES"}</span><span className={"artname"}>{"Project Ascension"}</span></div><div className={"panel"}><h2>{"Project overview"}</h2><p>{"A progression-driven project focused on skills, crafting, resource management and interconnected gameplay systems."}</p><h3>{"Features & development focus"}</h3><ul><li>{"Skill progression"}</li><li>{"Metallurgy and resource systems"}</li><li>{"Crafting and upgrades"}</li></ul></div></div><aside className={"panel"}><span className={"eyebrow"}>{"PROJECT INFORMATION"}</span><h2>{"Project Ascension"}</h2><dl><dt>{"Category"}</dt><dd>{"Progression RPG"}</dd><dt>{"Technology"}</dt><dd>{"Systems development"}</dd><dt>{"Status"}</dt><dd>{"Project showcase"}</dd></dl><div className={"stack"}><p className={"note"}>{"No public download linked yet. Check the devlog for future release information."}</p></div><a className={"textlink"} href={"/games.html"}>{"← Back to games"}</a></aside></section></main>
+  );
+}
