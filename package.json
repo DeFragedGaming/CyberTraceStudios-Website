@@ -1,6 +1,6 @@
 {
   "name": "cybertrace-studios",
-  "version": "3.3.0",
+  "version": "3.4.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,14 +10,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node scripts/check-site.mjs",
-    "import:itch-art": "node scripts/import-itch-art.mjs"
+    "test": "node scripts/check-site.mjs && node --test scripts/check-admin.test.mjs",
+    "import:itch-art": "node scripts/import-itch-art.mjs",
+    "dev:worker": "npm run build && wrangler dev --local",
+    "check:worker": "wrangler deploy --dry-run --outdir .wrangler-dry-run"
   },
   "dependencies": {
+    "jose": "6.3.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "vite": "^7.2.0"
+    "vite": "^7.2.0",
+    "wrangler": "4.176.0"
   }
 }
