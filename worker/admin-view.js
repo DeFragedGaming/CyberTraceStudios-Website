@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server.edge";
 
 const h = React.createElement;
 const sections = [
-  { name: "Development journal", detail: "Manage studio updates and devlogs.", href: "/blog.html", link: "View journal", phase: "Publishing tools · v3.5", icon: "journal" },
+  { name: "Development journal", detail: "Manage studio updates and devlogs.", href: "/admin/blog", link: "Manage posts", phase: "Publishing available", icon: "journal" },
   { name: "Artwork library", detail: "Replace project covers, logos and screenshots.", href: "/games.html", link: "View game artwork", phase: "Uploads · v3.6", icon: "image" },
   { name: "Games", detail: "Manage game pages, descriptions and release status.", href: "/games.html", link: "View games", phase: "Editing · v3.7", icon: "game" },
   { name: "Mods", detail: "Manage mod listings and build information.", href: "/mods.html", link: "View mods", phase: "Editing · v3.7", icon: "mods" },
@@ -42,10 +42,11 @@ function Dashboard({ identity }) {
       h("span", { className: "workspace-label" }, "Studio administration"),
       h("nav", { "aria-label": "Administrator navigation" },
         h("a", { href: "/admin", "aria-current": "page" }, "Overview"),
+        h("a", { href: "/admin/blog" }, "Development journal"),
         h("a", { href: "#content" }, "Content modules"),
         h("a", { href: "#security" }, "Security & session"),
         h("a", { href: "/" }, "Public website")),
-      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.4.1"))),
+      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.5.0"))),
     h("div", { className: "workspace" },
       h("header", { className: "topbar" },
         h("div", { className: "crumb" }, "Administration", h("span", null, " / "), "Overview"),
@@ -65,9 +66,9 @@ function Dashboard({ identity }) {
             h("div", null, h("dt", null, "Access scope"), h("dd", null, "Administrator"))),
           h("div", { className: "session-actions" }, h("a", { className: "button primary", href: "/api/admin/session", target: "_blank", rel: "noopener noreferrer" }, "Verify API session"), h("p", null, "Opens a protected, read-only API check. It may ask you to authenticate separately."))),
         h("section", { id: "content", "aria-labelledby": "content-heading" },
-          h("div", { className: "section-heading content-heading" }, h("div", null, h("h2", { id: "content-heading" }, "Content modules"), h("p", null, "View existing public content. Editing and uploads will arrive in future versions."))),
+          h("div", { className: "section-heading content-heading" }, h("div", null, h("h2", { id: "content-heading" }, "Content modules"), h("p", null, "Manage the development journal. Editing other content and artwork uploads are planned."))),
           h("div", { className: "module-grid" }, sections.map(section => h(ModuleCard, { section, key: section.name })))),
-        h("footer", null, "CyberTrace Studios", h("span", null, "v3.4 · Secure admin foundation")))));
+        h("footer", null, "CyberTrace Studios", h("span", null, "v3.5 · Development journal")))));
 }
 
 export function renderDashboard(identity) {

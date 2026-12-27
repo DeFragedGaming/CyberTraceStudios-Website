@@ -71,7 +71,7 @@ test("authentic admin token yields React dashboard", async () => {
   assert.match(html, /owner@example.com/);
   assert.match(html, /cdn-cgi\/access\/logout/);
   assert.match(html, /Verify API session/);
-  assert.match(html, /Editing and uploads will arrive in future versions/);
+  assert.match(html, /Editing other content and artwork uploads are planned/);
   assert.doesNotMatch(html, /<script/);
   assert.ok(r.headers.get("Content-Type").includes("text/html"));
 });
@@ -79,7 +79,7 @@ test("authentic API token yields verified identity JSON", async () => {
   const r = await req("/api/admin/session", api);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), {
-    authenticated: true, email: env.ADMIN_EMAIL, expiresAt: new Date((now + 3000) * 1000).toISOString(), release: "3.4.1", mode: "read-only"
+    authenticated: true, email: env.ADMIN_EMAIL, expiresAt: new Date((now + 3000) * 1000).toISOString(), release: "3.5.0", mode: "read-only"
   });
 });
 test("page and API audience tags cannot be interchanged", async () => {
@@ -116,7 +116,7 @@ test("admin aliases do not serve private data", async () => {
     assert.equal((await req(path, admin)).status, 404, path);
   assert.equal((await req("/api/admin/not-implemented", api)).status, 404);
 });
-test("all write methods denied; v3.4 is read-only", async () => {
+test("the session API remains read-only", async () => {
   for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
     const r = await req("/api/admin/session", api, { method });
     assert.equal(r.status, 405, method);
@@ -160,7 +160,7 @@ test("deployment uses separate audiences, protected route priority and no previe
   assert.equal(config.name, "cybertracestudios-website");
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
-  assert.deepEqual(config.assets.run_worker_first, ["/admin*", "/api/admin*"]);
+  assert.deepEqual(config.assets.run_worker_first, ["/admin*", "/api/admin*", "/api/blog", "/blog/*"]);
   assert.equal(config.keep_vars, true);
   assert.equal(Object.hasOwn(config, "vars"), false);
   assert.deepEqual(config.secrets.required, ["ACCESS_TEAM_DOMAIN", "ACCESS_ADMIN_AUD", "ACCESS_API_AUD", "ADMIN_EMAIL"]);

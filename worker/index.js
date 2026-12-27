@@ -1,5 +1,6 @@
 import { createAuthenticator } from "./auth.js";
 import { renderDashboard } from "./admin-view.js";
+import { adminBlog, publicBlog } from "./blog-routes.js";
 
 const canonicalHost = "cybertracestudios.com";
 const headers = {
@@ -40,7 +41,13 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
       try { decoded = decodeURIComponent(url.pathname); }
       catch { return reply("Invalid path", 400); }
       const service = pathType(decoded.replaceAll("\\", "/").replace(/\/{2,}/g, "/")) || pathType(url.pathname);
-      if (!service) return env.ASSETS.fetch(request);
+      if (!service) {
+        if (url.pathname === "/api/blog" || url.pathname.startsWith("/blog/") && url.pathname !== "/blog/") {
+          const response = await publicBlog(request, env, url, reply, json);
+          return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
+        }
+        return env.ASSETS.fetch(request);
+      }
 
       if (url.hostname !== canonicalHost || url.protocol !== "https:") {
         return reply("Administrator access is available only at https://cybertracestudios.com/admin", 403);
@@ -54,6 +61,11 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
           : reply("Access denied. Open https://cybertracestudios.com/admin and authenticate through Cloudflare Access.", 403);
       }
 
+      if (service === "admin" && (url.pathname === "/admin/blog" || url.pathname.startsWith("/admin/blog/"))) {
+        const response = await adminBlog(request, env, identity, url, reply);
+        return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
+      }
+
       if (request.method !== "GET" && request.method !== "HEAD") {
         return reply("Method not allowed", 405, "text/plain", { Allow: "GET, HEAD" });
       }
@@ -61,7 +73,7 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
       if (service === "admin" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
         response = reply(renderDashboard(identity), 200, "text/html");
       } else if (service === "api" && ["/api/admin", "/api/admin/", "/api/admin/session"].includes(url.pathname)) {
-        response = json({ authenticated: true, email: identity.email, expiresAt: new Date(identity.expiresAt * 1000).toISOString(), release: "3.4.1", mode: "read-only" });
+        response = json({ authenticated: true, email: identity.email, expiresAt: new Date(identity.expiresAt * 1000).toISOString(), release: "3.5.0", mode: "read-only" });
       } else {
         response = service === "api" ? json({ error: "Not found" }, 404) : reply("Admin page not found", 404);
       }
