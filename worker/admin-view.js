@@ -4,10 +4,12 @@ import { renderToStaticMarkup } from "react-dom/server.edge";
 const h = React.createElement;
 const sections = [
   { name: "Development journal", detail: "Manage studio updates and devlogs.", href: "/admin/blog", link: "Manage posts", phase: "Publishing available", icon: "journal" },
-  { name: "Artwork library", detail: "Replace project covers, logos and screenshots.", href: "/games.html", link: "View game artwork", phase: "Uploads · v3.6", icon: "image" },
-  { name: "Games", detail: "Manage game pages, descriptions and release status.", href: "/games.html", link: "View games", phase: "Editing · v3.7", icon: "game" },
-  { name: "Mods", detail: "Manage mod listings and build information.", href: "/mods.html", link: "View mods", phase: "Editing · v3.7", icon: "mods" },
-  { name: "Downloads", detail: "Manage links and distribution for releases.", href: "/downloads.html", link: "View downloads", phase: "Distribution · v3.8", icon: "download" },
+  { name: "Artwork & media", detail: "Upload images and replace project artwork.", href: "/admin/media", link: "Manage media", phase: "Available", icon: "image" },
+  { name: "Minecraft mod manager", detail: "Add new mods and nested documentation sections.", href: "/admin/wiki/mods", link: "Manage mods", phase: "Available", icon: "mods" },
+  { name: "Minecraft wiki", detail: "Write guides, recipes and mod documentation.", href: "/admin/wiki", link: "Manage wiki", phase: "Available", icon: "journal" },
+  { name: "Games", detail: "Manage game pages, descriptions and release status.", href: "/games.html", link: "View games", phase: "Editing · planned", icon: "game" },
+  { name: "Mods", detail: "Manage mod listings and build information.", href: "/mods.html", link: "View mods", phase: "Editing · planned", icon: "mods" },
+  { name: "Downloads", detail: "Manage links and distribution for releases.", href: "/downloads.html", link: "View downloads", phase: "Distribution · planned", icon: "download" },
   { name: "Cybersecurity", detail: "Maintain lab notes and cybersecurity portfolio.", href: "/cybersecurity.html", link: "View cybersecurity", phase: "Content editing · planned", icon: "shield" },
 ];
 
@@ -43,10 +45,13 @@ function Dashboard({ identity }) {
       h("nav", { "aria-label": "Administrator navigation" },
         h("a", { href: "/admin", "aria-current": "page" }, "Overview"),
         h("a", { href: "/admin/blog" }, "Development journal"),
+        h("a", { href: "/admin/media" }, "Artwork & media"),
+        h("a", { href: "/admin/wiki" }, "Wiki manager"),
+        h("a", { href: "/admin/wiki/mods" }, "Mod manager"),
         h("a", { href: "#content" }, "Content modules"),
         h("a", { href: "#security" }, "Security & session"),
         h("a", { href: "/" }, "Public website")),
-      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.5.0"))),
+      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.7.1"))),
     h("div", { className: "workspace" },
       h("header", { className: "topbar" },
         h("div", { className: "crumb" }, "Administration", h("span", null, " / "), "Overview"),
@@ -66,9 +71,9 @@ function Dashboard({ identity }) {
             h("div", null, h("dt", null, "Access scope"), h("dd", null, "Administrator"))),
           h("div", { className: "session-actions" }, h("a", { className: "button primary", href: "/api/admin/session", target: "_blank", rel: "noopener noreferrer" }, "Verify API session"), h("p", null, "Opens a protected, read-only API check. It may ask you to authenticate separately."))),
         h("section", { id: "content", "aria-labelledby": "content-heading" },
-          h("div", { className: "section-heading content-heading" }, h("div", null, h("h2", { id: "content-heading" }, "Content modules"), h("p", null, "Manage the development journal. Editing other content and artwork uploads are planned."))),
+          h("div", { className: "section-heading content-heading" }, h("div", null, h("h2", { id: "content-heading" }, "Content modules"), h("p", null, "Manage the development journal, artwork library and Minecraft wiki. Other content editing is planned."))),
           h("div", { className: "module-grid" }, sections.map(section => h(ModuleCard, { section, key: section.name })))),
-        h("footer", null, "CyberTrace Studios", h("span", null, "v3.5 · Development journal")))));
+        h("footer", null, "CyberTrace Studios", h("span", null, "v3.7.1 · Studio content")))));
 }
 
 export function renderDashboard(identity) {

@@ -56,6 +56,7 @@ test("signed administrator sees editor, external formatting script and session C
   assert.match(html,/Save draft/);
   assert.match(response.headers.get("Content-Security-Policy"),/form-action 'self'/);
   assert.match(response.headers.get("Cache-Control"),/no-store/);
+  assert.equal(response.headers.get("Referrer-Policy"),"same-origin");
 });
 
 test("draft and private preview never appear in public API or article routes",async t=>{

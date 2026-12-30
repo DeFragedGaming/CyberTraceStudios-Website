@@ -14,12 +14,12 @@ function equal(a,b) {
   for (let i = 0; i < b.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-export async function readBlogForm(request) {
+const blogFields = ["csrf","id","revision","intent","title","slug","excerpt","body","category","tags"];
+export async function readBlogForm(request, allowed = blogFields, maxBytes = 512 * 1024) {
   if (request.headers.get("Origin") !== "https://cybertracestudios.com") throw new BlogError("Cross-origin form submission rejected.", 403);
   const fetchSite = request.headers.get("Sec-Fetch-Site");
   if (fetchSite && fetchSite !== "same-origin") throw new BlogError("Cross-origin form submission rejected.", 403);
   if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/x-www-form-urlencoded") throw new BlogError("Unsupported form encoding.", 415);
-  const maxBytes = 512 * 1024;
   if (Number(request.headers.get("Content-Length") || 0) > maxBytes) throw new BlogError("Article form is too large.", 413);
   const reader = request.body?.getReader();
   if (!reader) throw new BlogError("Missing form.");
@@ -40,7 +40,7 @@ export async function readBlogForm(request) {
   const params = new URLSearchParams(text);
   const fields = Object.create(null);
   for (const [key, value] of params) {
-    if (!["csrf","id","revision","intent","title","slug","excerpt","body","category","tags"].includes(key) || Object.hasOwn(fields,key)) throw new BlogError("Invalid form fields.");
+    if (!allowed.includes(key) || Object.hasOwn(fields,key)) throw new BlogError("Invalid form fields.");
     fields[key] = value;
   }
   if (!equal(fields.csrf, await csrfFor(request))) throw new BlogError("Your session changed or the form expired. Reload the editor and try again.", 403);

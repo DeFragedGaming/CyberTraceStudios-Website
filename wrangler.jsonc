@@ -13,7 +13,11 @@
       "/admin*",
       "/api/admin*",
       "/api/blog",
-      "/blog/*"
+      "/blog/*",
+      "/wiki",
+      "/wiki/*",
+      "/media/*",
+      "/api/artwork"
     ]
   },
   "keep_vars": true,

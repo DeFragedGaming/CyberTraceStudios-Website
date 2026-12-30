@@ -6,7 +6,8 @@ const formats = {
   list: ["\n- ","\n","List item"],
   quote: ["\n> ","\n","Quote"],
   code: ["\n```\n","\n```\n","Code"],
-  link: ["[","](https://example.com)","Link text"]
+  link: ["[","](https://example.com)","Link text"],
+  image: ["![","](/media/PASTE-IMAGE-ID)","Image description"]
 };
 document.querySelectorAll("[data-format]").forEach(button => button.addEventListener("click", () => {
   if (!editor) return;

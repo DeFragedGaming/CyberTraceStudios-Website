@@ -30,15 +30,15 @@ function Brand({ href = "/admin" }) {
 function AdminFrame({ title, active = "posts", children }) {
   const links = [
     ["/admin", "Overview", ""], ["/admin/blog", "Development journal", "posts"],
-    ["/admin/blog/audit", "Activity log", "audit"], ["/admin#content", "Content modules", ""], ["/admin#security", "Security & session", ""], ["/", "Public website", ""]
+    ["/admin/blog/audit", "Activity log", "audit"], ["/admin/media", "Artwork & media", ""], ["/admin/wiki", "Wiki manager", ""], ["/admin/wiki/mods", "Mod manager", ""], ["/admin#content", "Content modules", ""], ["/admin#security", "Security & session", ""], ["/", "Public website", ""]
   ];
   return h("div", { className: "shell" },
     h("aside", { className: "sidebar" }, h(Brand), h("span", { className: "workspace-label" }, "Studio administration"),
       h("nav", { "aria-label": "Administrator navigation" }, links.map(([href,label,key]) => h("a", { href, key: href, "aria-current": key && key === active ? "page" : undefined }, label))),
-      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.5.0"))),
+      h("div", { className: "sidebar-footer" }, "CyberTrace Studios", h("span", null, "Admin console · v3.7.1"))),
     h("div", { className: "workspace" },
       h("header", { className: "topbar" }, h("div", { className: "crumb" }, "Administration", h("span", null, " / "), title), h("a", { className: "button secondary", href: "/cdn-cgi/access/logout" }, "Sign out")),
-      h("main", { id: "main", className: "blog-admin" }, children, h("footer", null, "CyberTrace Studios", h("span", null, "v3.5 · Development journal")))));
+      h("main", { id: "main", className: "blog-admin" }, children, h("footer", null, "CyberTrace Studios", h("span", null, "v3.7.1 · Development journal")))));
 }
 function adminPage(title, content, active = "posts", script = false) {
   return documentHtml(title, h(AdminFrame, { title, active }, content), { admin: true, script });
@@ -88,7 +88,7 @@ function statusForm(post, csrf) {
       hidden("csrf", csrf), hidden("id", post.id), hidden("revision", post.revision),
       actions.map(([intent,label]) => h("button", { key: intent, className: "button " + (intent === "trash" ? "danger" : "secondary"), type: "submit", name: "intent", value: intent, "data-confirm": intent === "trash" ? "Move this post to trash? It will no longer be public." : intent === "unpublish" ? "Unpublish this article?" : undefined }, label))));
 }
-const toolbar = [["bold","Bold"],["italic","Italic"],["heading","Heading"],["list","List"],["quote","Quote"],["code","Code"],["link","Link"]];
+const toolbar = [["bold","Bold"],["italic","Italic"],["heading","Heading"],["list","List"],["quote","Quote"],["code","Code"],["link","Link"],["image","Image"]];
 export function renderEditor(post, csrf, { error = "", notice = "", preview = null } = {}) {
   const existing = Boolean(post.id);
   const isPublished = post.status === "published";
@@ -106,7 +106,7 @@ export function renderEditor(post, csrf, { error = "", notice = "", preview = nu
             field("Title", "title", post.title || "", { required: true, maxLength: 120, placeholder: "Give your update a title" }),
             h("label", { className: "editor-field" }, h("span", null, "Short summary"), h("textarea", { name: "excerpt", rows: 3, maxLength: 280, defaultValue: post.excerpt || "", placeholder: "A short description for the journal and search results." })),
             h("div", { className: "editor-field" }, h("label", { htmlFor: "post-body" }, "Article"), h("div", { className: "editor-toolbar", role: "toolbar", "aria-label": "Article formatting" }, toolbar.map(([format,label]) => h("button", { type: "button", key: format, "data-format": format, className: "format-" + format }, label))),
-              h("textarea", { id: "post-body", name: "body", rows: 16, maxLength: 30000, defaultValue: post.body || "", placeholder: "Write your update here. Select text and use the toolbar to format it." }), h("small", null, "Formatting supports headings, bold, italics, lists, quotes, code and links. Preview before publishing.")),
+              h("textarea", { id: "post-body", name: "body", rows: 16, maxLength: 30000, defaultValue: post.body || "", placeholder: "Write your update here. Select text and use the toolbar to format it." }), h("small", null, "Formatting supports headings, bold, italics, lists, quotes, code, links and public media images. Copy an image URL from Artwork & media. Preview before publishing.")),
             h("div", { className: "editor-actions" }, h("button", { className: "button secondary", type: "submit", name: "intent", value: "preview", formAction: "/admin/blog/save#preview" }, "Preview"),
               !isPublished ? h("button", { className: "button secondary", type: "submit", name: "intent", value: "draft" }, "Save draft") : null,
               h("button", { className: "button primary", type: "submit", name: "intent", value: isPublished ? "update" : "publish", "data-confirm": isPublished ? "Update the public article?" : "Publish this article to the public website?" }, isPublished ? "Update published post" : "Publish post"))),
@@ -139,7 +139,7 @@ export function renderBlogError(message, status = 503) {
   return adminPage("Development journal", h(React.Fragment, null, hero(status === 503 ? "Blog storage unavailable" : "Unable to complete request", message, h("a", { className: "button secondary", href: "/admin/blog" }, "Back to posts")), h("a", { className: "module-link", href: "/admin" }, "Return to dashboard")));
 }
 export function renderPublicArticle(post) {
-  const nav = [["/","Home"],["/games.html","Games"],["/mods.html","Mods"],["/cybersecurity.html","Cybersecurity"],["/blog.html","Blog"],["/about.html","About"]];
+  const nav = [["/","Home"],["/games.html","Games"],["/mods.html","Mods"],["/cybersecurity.html","Cybersecurity"],["/blog.html","Blog"],["/wiki","Wiki"],["/about.html","About"]];
   return documentHtml(post.title, h(React.Fragment, null,
     h("header", { className: "article-header" }, h("div", { className: "article-nav" }, h(Brand, {href:"/"}), h("nav", {"aria-label":"Main navigation"}, nav.map(([href,label]) => h("a", {href,key:href,"aria-current":label==="Blog"?"page":undefined}, label))))),
     h("main", { id:"main", className: "article-page" }, h("a", { className: "article-back", href: "/blog.html" }, "All studio news"), h(ArticleBody, { post }), h("a", { className:"article-back", href:"/blog.html" }, "Back to the journal")),

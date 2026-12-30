@@ -1,6 +1,7 @@
 import { createAuthenticator } from "./auth.js";
 import { renderDashboard } from "./admin-view.js";
 import { adminBlog, publicBlog } from "./blog-routes.js";
+import { studioAdmin, studioPublic } from "./studio-routes.js";
 
 const canonicalHost = "cybertracestudios.com";
 const headers = {
@@ -42,6 +43,10 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
       catch { return reply("Invalid path", 400); }
       const service = pathType(decoded.replaceAll("\\", "/").replace(/\/{2,}/g, "/")) || pathType(url.pathname);
       if (!service) {
+        if (url.pathname === "/wiki" || url.pathname.startsWith("/wiki/") || url.pathname === "/api/artwork" || url.pathname.startsWith("/media/")) {
+          const response = await studioPublic(request, env, url, reply, json);
+          return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
+        }
         if (url.pathname === "/api/blog" || url.pathname.startsWith("/blog/") && url.pathname !== "/blog/") {
           const response = await publicBlog(request, env, url, reply, json);
           return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
@@ -61,6 +66,11 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
           : reply("Access denied. Open https://cybertracestudios.com/admin and authenticate through Cloudflare Access.", 403);
       }
 
+      if (service === "admin" && (url.pathname === "/admin/wiki" || url.pathname.startsWith("/admin/wiki/") || url.pathname === "/admin/media" || url.pathname.startsWith("/admin/media/"))) {
+        const response = await studioAdmin(request, env, identity, url, reply);
+        return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
+      }
+
       if (service === "admin" && (url.pathname === "/admin/blog" || url.pathname.startsWith("/admin/blog/"))) {
         const response = await adminBlog(request, env, identity, url, reply);
         return request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
@@ -73,7 +83,7 @@ export function createWorker({ authenticate = createAuthenticator() } = {}) {
       if (service === "admin" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
         response = reply(renderDashboard(identity), 200, "text/html");
       } else if (service === "api" && ["/api/admin", "/api/admin/", "/api/admin/session"].includes(url.pathname)) {
-        response = json({ authenticated: true, email: identity.email, expiresAt: new Date(identity.expiresAt * 1000).toISOString(), release: "3.5.0", mode: "read-only" });
+        response = json({ authenticated: true, email: identity.email, expiresAt: new Date(identity.expiresAt * 1000).toISOString(), release: "3.7.1", mode: "read-only" });
       } else {
         response = service === "api" ? json({ error: "Not found" }, 404) : reply("Admin page not found", 404);
       }

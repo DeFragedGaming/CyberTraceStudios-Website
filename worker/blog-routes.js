@@ -6,12 +6,7 @@ const notices = { draft: "Draft saved.", publish: "Article published.", update: 
 const emptyPost = () => ({ title:"", excerpt:"", slug:"", body:"", category:"Studio news", tags:[], status:"draft" });
 const adminCsp = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'";
 const publicCsp = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
-
-const editorResponse = (reply, html, status = 200) => reply(html, status, "text/html", {
-  "Content-Security-Policy": adminCsp,
-  "Referrer-Policy": "same-origin"
-});
-
+const editorResponse = (reply, html, status = 200) => reply(html, status, "text/html", { "Content-Security-Policy": adminCsp, "Referrer-Policy": "same-origin" });
 function redirect(reply, location) { return reply("", 303, "text/plain", { Location: location }); }
 function failure(error) { return error instanceof BlogError ? error : new BlogError("Blog storage is temporarily unavailable. Confirm the D1 binding and migration.", 503); }
 
@@ -62,7 +57,6 @@ export async function adminBlog(request, env, identity, url, reply) {
     return editorResponse(reply, renderBlogError(error.message,error.status),error.status);
   }
 }
-
 export async function publicBlog(request, env, url, reply, json) {
   if (!["GET","HEAD"].includes(request.method)) return reply("Method not allowed",405,"text/plain",{Allow:"GET, HEAD"});
   const api = url.pathname === "/api/blog";
